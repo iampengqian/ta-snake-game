@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Tests</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .test.passed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .test.failed {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        h1 {
+            color: #333;
+        }
+        .total {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Food Tests</h1>
+        <div id="test-results"></div>
+        <div class="total" id="total-results"></div>
+    </div>
+
+    <script type="module">
+        import { Food } from './Food.js';
+
+        const testResults = document.getElementById('test-results');
+        const totalResults = document.getElementById('total-results');
+
+        let passed = 0;
+        let failed = 0;
+
+        function runTest(testName, testFunction) {
+            const testDiv = document.createElement('div');
+            testDiv.className = 'test';
+            testDiv.textContent = `Running: ${testName}...`;
+            testResults.appendChild(testDiv);
+
+            try {
+                testFunction();
+                testDiv.className = 'test passed';
+                testDiv.textContent = `✓ ${testName}`;
+                passed++;
+            } catch (error) {
+                testDiv.className = 'test failed';
+                testDiv.textContent = `✗ ${testName} - ${error.message}`;
+                failed++;
+            }
+        }
+
+        // Test 1: Food placement generates valid coordinates
+        runTest('Food placement generates valid coordinates', () => {
+            const food = new Food();
+            if (food.position.x < 0 || food.position.x >= 20 ||
+                food.position.y < 0 || food.position.y >= 20) {
+                throw new Error('Food position is out of bounds');
+            }
+        });
+
+        // Test 2: Food collision detection returns true for snake overlap
+        runTest('Food collision detection returns true for snake overlap', () => {
+            const food = new Food();
+            const snakeHead = { x: 10, y: 10 };
+            food.position = { x: 10, y: 10 };
+
+            if (!food.checkCollision(snakeHead)) {
+                throw new Error('Collision detection failed for overlapping position');
+            }
+        });
+
+        // Test 3: Food collision detection returns false for no overlap
+        runTest('Food collision detection returns false for no overlap', () => {
+            const food = new Food();
+            const snakeHead = { x: 10, y: 10 };
+            food.position = { x: 11, y: 11 };
+
+            if (food.checkCollision(snakeHead)) {
+                throw new Error('Collision detection should return false for non-overlapping position');
+            }
+        });
+
+        // Test 4: Food placement avoids snake body coordinates
+        runTest('Food placement avoids snake body coordinates', () => {
+            const food = new Food();
+            const snakeBody = [
+                { x: 5, y: 5 },
+                { x: 5, y: 6 },
+                { x: 6, y: 5 }
+            ];
+
+            food.respawn(snakeBody);
+
+            // Ensure food is not on any part of the snake
+            const isOnSnake = snakeBody.some(segment =>
+                segment.x === food.position.x && segment.y === food.position.y
+            );
+
+            if (isOnSnake) {
+                throw new Error('Food spawned on snake body');
+            }
+        });
+
+        // Test 5: Handles full board edge case - no empty cells
+        runTest('Handles full board edge case - no empty cells', () => {
+            const food = new Food();
+            // Create a snake that occupies every cell on the board
+            const snakeBody = [];
+            for (let x = 0; x < 20; x++) {
+                for (let y = 0; y < 20; y++) {
+                    snakeBody.push({ x, y });
+                }
+            }
+
+            // This should not throw an error
+            food.respawn(snakeBody);
+        });
+
+        // Test 6: Respawn places food in empty space
+        runTest('Respawn places food in empty space', () => {
+            const food = new Food();
+            const snakeBody = [
+                { x: 10, y: 10 },
+                { x: 11, y: 10 },
+                { x: 12, y: 10 }
+            ];
+
+            food.respawn(snakeBody);
+
+            // Verify position is within bounds
+            if (food.position.x < 0 || food.position.x >= 20 ||
+                food.position.y < 0 || food.position.y >= 20) {
+                throw new Error('Food position is out of bounds after respawn');
+            }
+
+            // Verify not on snake
+            const isOnSnake = snakeBody.some(segment =>
+                segment.x === food.position.x && segment.y === food.position.y
+            );
+
+            if (isOnSnake) {
+                throw new Error('Food respawned on snake body');
+            }
+        });
+
+        // Test 7: getEmptyPositions returns all positions when snake is empty
+        runTest('getEmptyPositions returns all positions when snake is empty', () => {
+            const food = new Food();
+            const snakeBody = [];
+            const emptyPositions = food.getEmptyPositions(snakeBody);
+
+            if (emptyPositions.length !== 400) { // 20x20 grid
+                throw new Error(`Expected 400 empty positions, got ${emptyPositions.length}`);
+            }
+        });
+
+        // Test 8: getEmptyPositions excludes snake positions
+        runTest('getEmptyPositions excludes snake positions', () => {
+            const food = new Food();
+            const snakeBody = [
+                { x: 5, y: 5 },
+                { x: 10, y: 10 }
+            ];
+
+            const emptyPositions = food.getEmptyPositions(snakeBody);
+            if (emptyPositions.length !== 398) { // 400 - 2 snake segments
+                throw new Error(`Expected 398 empty positions, got ${emptyPositions.length}`);
+            }
+
+            // Verify none of the snake positions are in emptyPositions
+            snakeBody.forEach(segment => {
+                const found = emptyPositions.some(pos => pos.x === segment.x && pos.y === segment.y);
+                if (found) {
+                    throw new Error('Snake position found in empty positions');
+                }
+            });
+        });
+
+        // Display results
+        totalResults.innerHTML = `Total: ${passed + failed}, Passed: ${passed}, Failed: ${failed}`;
+    </script>
+</body>
+</html>
