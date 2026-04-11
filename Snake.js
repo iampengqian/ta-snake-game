@@ -18,6 +18,7 @@ export class Snake {
             { x: 8, y: 10 }
         ];
         this.direction = 'right';
+        this.lastDirection = 'right';
         this.bufferQueue = [];
         this.isMoving = false;
     }
@@ -61,9 +62,15 @@ export class Snake {
             return;
         }
 
-        // Limit buffer size to 2
-        if (this.bufferQueue.length < 2) {
-            this.bufferQueue.push(newDirection);
+        // If not moving, set direction immediately
+        if (!this.isMoving) {
+            this.direction = newDirection;
+            this.lastDirection = newDirection;
+        } else {
+            // Buffer the input if snake is currently moving
+            if (this.bufferQueue.length < 2) {
+                this.bufferQueue.push(newDirection);
+            }
         }
     }
 

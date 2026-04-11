@@ -47,6 +47,8 @@ if (testSnake.direction === 'down') {
 }
 
 // Test reverse direction prevention
+testSnake.isMoving = true; // Snake is moving
+testSnake.direction = 'down';
 testSnake.lastDirection = 'down';
 testSnake.handleKeyPress({ key: 'ArrowUp', preventDefault: () => {} });
 
@@ -60,16 +62,13 @@ if (testSnake.direction !== 'up') {
 const orderTestSnake = new Snake();
 orderTestSnake.body = [{ x: 0, y: 0 }];
 orderTestSnake.direction = 'right';
-orderTestSnake.isMoving = false;
+orderTestSnake.lastDirection = 'right';
+orderTestSnake.isMoving = true; // Snake is moving, so inputs should be buffered
 
 // Queue multiple directions (should buffer only first 2)
 orderTestSnake.handleKeyPress({ key: 'ArrowUp', preventDefault: () => {} });
 orderTestSnake.handleKeyPress({ key: 'ArrowRight', preventDefault: () => {} });
 orderTestSnake.handleKeyPress({ key: 'ArrowDown', preventDefault: () => {} });
-
-// Debug output
-console.log('Buffer after queuing:', orderTestSnake.bufferQueue);
-console.log('Current direction:', orderTestSnake.direction);
 
 // Process first buffered input
 orderTestSnake.processBuffer();
