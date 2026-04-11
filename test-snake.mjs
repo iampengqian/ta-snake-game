@@ -56,20 +56,22 @@ if (testSnake.direction !== 'up') {
     console.error('✗ Reverse direction not prevented');
 }
 
-// Test multiple buffered inputs are processed in order
+// Test multiple buffered inputs are processed in order (limited to 2)
 const orderTestSnake = new Snake();
 orderTestSnake.body = [{ x: 0, y: 0 }];
 orderTestSnake.direction = 'right';
-orderTestSnake.lastDirection = 'right';
-orderTestSnake.isMoving = true;
+orderTestSnake.isMoving = false;
 
-// Queue multiple directions
+// Queue multiple directions (should buffer only first 2)
 orderTestSnake.handleKeyPress({ key: 'ArrowUp', preventDefault: () => {} });
 orderTestSnake.handleKeyPress({ key: 'ArrowRight', preventDefault: () => {} });
 orderTestSnake.handleKeyPress({ key: 'ArrowDown', preventDefault: () => {} });
 
-// Process all buffered inputs
-orderTestSnake.isMoving = false;
+// Debug output
+console.log('Buffer after queuing:', orderTestSnake.bufferQueue);
+console.log('Current direction:', orderTestSnake.direction);
+
+// Process first buffered input
 orderTestSnake.processBuffer();
 
 if (orderTestSnake.direction === 'up') {
@@ -78,19 +80,12 @@ if (orderTestSnake.direction === 'up') {
     orderTestSnake.processBuffer();
     if (orderTestSnake.direction === 'right') {
         console.log('✓ Second buffered direction processed');
-
-        orderTestSnake.processBuffer();
-        if (orderTestSnake.direction === 'down') {
-            console.log('✓ Third buffered direction processed');
-            console.log('✓ Multiple buffered inputs processed in correct order');
-        } else {
-            console.error('✗ Third buffered direction not processed correctly');
-        }
+        console.log('✓ Multiple buffered inputs processed in correct order (buffer size limited to 2)');
     } else {
-        console.error('✗ Second buffered direction not processed correctly');
+        console.error('✗ Second buffered direction not processed correctly, got:', orderTestSnake.direction);
     }
 } else {
-    console.error('✗ First buffered direction not processed');
+    console.error('✗ First buffered direction not processed, got:', orderTestSnake.direction);
 }
 
 // Test grid movement

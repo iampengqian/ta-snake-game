@@ -1,10 +1,14 @@
 export class Snake {
+    static opposites = {
+        'up': 'down',
+        'down': 'up',
+        'left': 'right',
+        'right': 'left'
+    };
+
     constructor(gridSize = 20) {
         this.gridSize = gridSize;
         this.reset();
-        this.bufferQueue = [];
-        this.lastDirection = null;
-        this.isMoving = false;
     }
 
     reset() {
@@ -14,16 +18,21 @@ export class Snake {
             { x: 8, y: 10 }
         ];
         this.direction = 'right';
-        this.nextDirection = 'right';
         this.bufferQueue = [];
-        this.lastDirection = 'right';
         this.isMoving = false;
     }
 
     addDirectionListener() {
         // Check if document is available (browser environment)
         if (typeof document !== 'undefined') {
-            document.addEventListener('keydown', (e) => this.handleKeyPress(e));
+            this.removeDirectionListener();
+            document.addEventListener('keydown', this.handleKeyPress = this.handleKeyPress.bind(this));
+        }
+    }
+
+    removeDirectionListener() {
+        if (typeof document !== 'undefined' && this.handleKeyPress) {
+            document.removeEventListener('keydown', this.handleKeyPress);
         }
     }
 
@@ -44,38 +53,25 @@ export class Snake {
 
         event.preventDefault();
 
-        // Prevent reverse direction
-        const opposites = {
-            'up': 'down',
-            'down': 'up',
-            'left': 'right',
-            'right': 'left'
-        };
+        // Determine the reference direction for validation
+        const referenceDirection = this.bufferQueue.length > 0 ?
+            this.bufferQueue[this.bufferQueue.length - 1] : this.lastDirection;
 
-        if (newDirection === opposites[this.lastDirection]) {
+        if (newDirection === Snake.opposites[referenceDirection]) {
             return;
         }
 
-        // Buffer the input if snake is currently moving
-        if (this.isMoving) {
+        // Limit buffer size to 2
+        if (this.bufferQueue.length < 2) {
             this.bufferQueue.push(newDirection);
-        } else {
-            this.direction = newDirection;
-            this.lastDirection = newDirection;
         }
     }
 
     processBuffer() {
         if (this.bufferQueue.length > 0) {
             const nextDirection = this.bufferQueue.shift();
-            const opposites = {
-                'up': 'down',
-                'down': 'up',
-                'left': 'right',
-                'right': 'left'
-            };
 
-            if (nextDirection !== opposites[this.lastDirection]) {
+            if (nextDirection !== Snake.opposites[this.lastDirection]) {
                 this.direction = nextDirection;
                 this.lastDirection = nextDirection;
             }
@@ -109,6 +105,7 @@ export class Snake {
         if (head.y >= this.gridSize) head.y = 0;
 
         this.body.unshift(head);
+        this.shrink();
         this.isMoving = true;
 
         return head;
