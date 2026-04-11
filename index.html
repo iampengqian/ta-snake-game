@@ -23,12 +23,48 @@
             border: 2px solid #333;
             background-color: #fff;
         }
+
+        .game-info {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .score-display {
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
     </style>
 </head>
 <body>
     <div class="game-container">
         <h1>Snake Game</h1>
+        <div class="score-display">
+            <div class="game-info">Score: <span id="currentScore">0</span></div>
+            <div class="game-info">High Score: <span id="highScore">0</span></div>
+        </div>
         <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <div class="controls">
+            <button id="restartBtn">Restart Game</button>
+        </div>
     </div>
     <script type="module" src="module.js"></script>
 </body>

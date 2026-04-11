@@ -21,6 +21,7 @@ export class Snake {
         this.lastDirection = 'right';
         this.bufferQueue = [];
         this.isMoving = false;
+        this.growth = 0;
     }
 
     addDirectionListener() {
@@ -112,20 +113,21 @@ export class Snake {
         if (head.y >= this.gridSize) head.y = 0;
 
         this.body.unshift(head);
-        this.shrink();
+
+        // Only shrink if not growing
+        if (this.growth > 0) {
+            this.growth--;
+        } else {
+            this.shrink();
+        }
+
         this.isMoving = true;
 
         return head;
     }
 
     grow() {
-        // Don't remove tail when growing
-    }
-
-    shrink() {
-        if (this.body.length > 1) {
-            this.body.pop();
-        }
+        this.growth++;
     }
 
     checkSelfCollision() {
@@ -138,6 +140,12 @@ export class Snake {
         return false;
     }
 
+  checkCollision() {
+      // Wall collision - now handled by wrap-around, so no wall collision
+      // Only check self collision
+      return this.checkSelfCollision();
+  }
+
     getHead() {
         return this.body[0];
     }
@@ -148,5 +156,12 @@ export class Snake {
 
     getBody() {
         return [...this.body];
+    }
+
+    draw(ctx, gridSize) {
+        ctx.fillStyle = '#4CAF50';
+        this.body.forEach(segment => {
+            ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize - 2, gridSize - 2);
+        });
     }
 }
