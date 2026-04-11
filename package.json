@@ -1,0 +1,21 @@
+{
+  "name": "coder",
+  "version": "1.0.0",
+  "description": "> Snake game",
+  "main": "Engine.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/preset-env": "^7.29.2",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.6.0",
+    "babel-jest": "^30.3.0",
+    "jest": "^30.3.0",
+    "ts-jest": "^29.4.9"
+  }
+}
