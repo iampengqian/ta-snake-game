@@ -130,6 +130,12 @@ export class Snake {
         this.growth++;
     }
 
+    shrink() {
+        if (this.body.length > 1) {
+            this.body.pop();
+        }
+    }
+
     checkSelfCollision() {
         const head = this.body[0];
         for (let i = 1; i < this.body.length; i++) {
@@ -140,7 +146,7 @@ export class Snake {
         return false;
     }
 
-  checkCollision() {
+checkCollision() {
       // Wall collision - now handled by wrap-around, so no wall collision
       // Only check self collision
       return this.checkSelfCollision();

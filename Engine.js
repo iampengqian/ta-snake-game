@@ -1,4 +1,4 @@
-  export class Engine {
+export class Engine {
     constructor(snake, food, canvas, ctx) {
         this.snake = snake;
         this.food = food;
@@ -10,6 +10,7 @@
         this.score = 0;
         this.highScore = this.loadHighScore();
         this.gameState = 'playing'; // 'playing', 'gameOver'
+        this.onScoreUpdate = null;
     }
 
     loadHighScore() {
@@ -34,6 +35,11 @@
         if (this.score > this.highScore) {
             this.highScore = this.score;
             this.saveHighScore();
+        }
+
+        // Trigger score update callback
+        if (this.onScoreUpdate) {
+            this.onScoreUpdate();
         }
     }
 

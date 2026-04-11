@@ -1,20 +1,21 @@
 export class Food {
-    constructor() {
+    constructor(gridSize = 20) {
+        this.gridSize = gridSize;
         this.position = this.generatePosition();
     }
 
     generatePosition() {
         return {
-            x: Math.floor(Math.random() * 20),
-            y: Math.floor(Math.random() * 20)
+            x: Math.floor(Math.random() * this.gridSize),
+            y: Math.floor(Math.random() * this.gridSize)
         };
     }
 
     respawn(snakeBody) {
         // Get all possible positions
         const allPositions = [];
-        for (let x = 0; x < 20; x++) {
-            for (let y = 0; y < 20; y++) {
+        for (let x = 0; x < this.gridSize; x++) {
+            for (let y = 0; y < this.gridSize; y++) {
                 allPositions.push({ x, y });
             }
         }
