@@ -11,12 +11,28 @@ export class Food {
     }
 
     respawn(snakeBody) {
-        let newPosition;
-        do {
-            newPosition = this.generatePosition();
-        } while (this.isOnSnake(newPosition, snakeBody));
+        // Get all possible positions
+        const allPositions = [];
+        for (let x = 0; x < 20; x++) {
+            for (let y = 0; y < 20; y++) {
+                allPositions.push({ x, y });
+            }
+        }
 
-        this.position = newPosition;
+        // Filter out positions occupied by snake
+        const availablePositions = allPositions.filter(pos =>
+            !this.isOnSnake(pos, snakeBody)
+        );
+
+        // Handle edge case: no empty cells
+        if (availablePositions.length === 0) {
+            // If no available positions, don't respawn (game should end)
+            return;
+        }
+
+        // Choose random position from available positions
+        const randomIndex = Math.floor(Math.random() * availablePositions.length);
+        this.position = availablePositions[randomIndex];
     }
 
     isOnSnake(position, snakeBody) {
