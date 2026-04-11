@@ -1,10 +1,10 @@
 export class Engine {
-    constructor(snake, food, canvas, ctx) {
+    constructor(snake, food, canvas, ctx, gridSize = 20) {
         this.snake = snake;
         this.food = food;
         this.canvas = canvas;
         this.ctx = ctx;
-        this.gridSize = 20;
+        this.gridSize = gridSize;
         this.gameRunning = false;
         this.gameLoop = null;
         this.score = 0;
@@ -46,7 +46,8 @@ export class Engine {
     resetGame() {
         this.score = 0;
         this.gameState = 'playing';
-        this.snake = new Snake();
+        this.snake = new Snake(this.gridSize);
+        this.snake.addDirectionListener();
         this.food.respawn(this.snake.body);
         if (!this.gameRunning) {
             this.start();

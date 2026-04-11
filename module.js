@@ -11,7 +11,7 @@ const ctx = canvas.getContext('2d');
 const gridSize = 20;
 let snake = new Snake(gridSize);
 let food = new Food(gridSize);
-let engine = new Engine(snake, food, canvas, ctx);
+let engine = new Engine(snake, food, canvas, ctx, gridSize);
 
 // Initialize snake direction listener
 snake.addDirectionListener();
@@ -39,6 +39,7 @@ engine.onGameOver = () => {
 document.getElementById('restartBtn').addEventListener('click', () => {
     engine.resetGame();
     snake = engine.snake;
+    snake.addDirectionListener();
     updateScoreDisplay();
 });
 
